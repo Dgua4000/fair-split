@@ -1,0 +1,36 @@
+# Continuous integration: runs automatically on every push to main and on every
+# pull request. If any step fails, GitHub shows a red X so a broken change is
+# caught before (or right after) it is deployed.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # `npm ci` installs exactly what package-lock.json says (the reproducible
+      # choice). Until the lockfile is committed, fall back to a plain install.
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build

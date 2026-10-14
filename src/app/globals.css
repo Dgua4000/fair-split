@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Tailwind does the styling through class names in the components.
+   These few rules just set the page background and base text color. */
+body {
+  background: #f8fafc; /* slate-50 */
+  color: #0f172a; /* slate-900 */
+}
