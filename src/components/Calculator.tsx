@@ -11,11 +11,7 @@ const TABS: { id: Tab; label: string; blurb: string }[] = [
   { id: "weighted", label: "Unequal shares", blurb: "Airbnb rooms, nights stayed, miles traveled" },
 ];
 
-/**
- * The home page's main widget: two calculators behind tabs. Both forms stay
- * mounted (the inactive one is just hidden), so switching tabs never loses
- * what you already typed.
- */
+
 export function Calculator() {
   const [tab, setTab] = useState<Tab>("itemized");
 
