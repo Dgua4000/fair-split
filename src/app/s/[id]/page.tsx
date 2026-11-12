@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { ResultView } from "@/components/ResultView";
+import { TrackOnMount } from "@/components/TrackOnMount";
 import { primaryButton } from "@/components/styles";
 import { calculate } from "@/lib/engine";
 import { getSplit } from "@/lib/splitsRepo";
@@ -24,6 +25,7 @@ export default async function SharePage({ params }: { params: Promise<{ id: stri
 
   return (
     <div className="space-y-6">
+      <TrackOnMount kind="share_opened" splitId={id} />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Here&apos;s the split</h1>
         <CopyButton label="Copy link" copyPageLink />

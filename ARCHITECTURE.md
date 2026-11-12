@@ -70,6 +70,18 @@ db/schema.sql        The table definition (also created automatically on first u
 .github/workflows/ci.yml   Continuous integration.
 ```
 
+## Usage tracking (Assignment 3)
+
+To prove how many real people used the app, the browser reports small anonymous events to
+`POST /api/events`, which stores them in an `events` table. Pure functions in
+`src/lib/analytics.ts` turn those events into the numbers on the private `/stats` page:
+
+- **Unique visitors:** distinct random browser ids (no names or IPs).
+- **Engaged users:** visitors who got a result, loaded an example, saved, or copied something.
+- **Channel:** decided by the first visit: the `?utm_source=` tag on the link, otherwise the
+  site they came from, otherwise "share-link" or "direct".
+- Bots and link-preview fetchers are ignored, and `?notrack=1` keeps your own testing out.
+
 ## The three ideas worth understanding
 
 **1. Money is integer cents.** Computers store decimals like 0.1 inexactly, so adding dollars

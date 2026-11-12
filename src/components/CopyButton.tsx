@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { track } from "@/lib/track";
 import { secondaryButton } from "./styles";
 
 /**
@@ -21,9 +22,14 @@ export function CopyButton({
   const [copied, setCopied] = useState(false);
 
   async function copy() {
-    const value = copyPageLink ? window.location.href : (text ?? "");
+    // A copied summary ends with a link back to the app, tagged so /stats can show how many
+    // visitors arrive from summaries that people pasted into group chats.
+    const value = copyPageLink
+      ? window.location.href
+      : `${text ?? ""}\n\nSplit yours: ${window.location.origin}/?utm_source=copied-summary`;
     try {
       await navigator.clipboard.writeText(value);
+      track(copyPageLink ? "link_copied" : "summary_copied");
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {

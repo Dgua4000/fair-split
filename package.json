@@ -10,7 +10,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test src/lib/engine.test.ts src/lib/money.test.ts src/lib/summary.test.ts"
+    "test": "tsx --test src/lib/engine.test.ts src/lib/money.test.ts src/lib/summary.test.ts src/lib/analytics.test.ts"
   },
   "dependencies": {
     "next": "^15.0.0",

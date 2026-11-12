@@ -66,7 +66,24 @@ serverless functions open many short connections.
 typechecks, runs the unit tests, and builds the app. After your first `npm install`, commit
 the generated `package-lock.json` so CI installs exactly the same versions you have.
 
+## Usage tracking and the stats page
+
+FairSplit records a few anonymous events (visit, calculated, split saved, copied, opened a
+shared link) so you can show how many people used it. Each browser gets a random id; no
+names, emails or IP addresses are stored.
+
+1. In Vercel, add an environment variable `STATS_KEY` with a long random string, then redeploy.
+2. Open `https://<your-site>/stats?key=<STATS_KEY>` to see unique visitors, engaged users,
+   splits saved, which channel each visitor came from, and a per-day table.
+3. Click **Download all events (CSV)** to get the raw activity log for your demo.
+4. Tag every link you share with `?utm_source=<channel>` (for example
+   `https://<your-site>/?utm_source=instagram`) so the stats show which channel worked.
+5. Keep your own testing out of the numbers: open the site once on each of your browsers and
+   devices with `?notrack=1` added (`?notrack=0` turns tracking back on).
+
 ## API
 
 - `POST /api/splits`: validate and save a split; returns `{ "id": "..." }`.
 - `GET /api/splits/:id`: returns the saved input and its calculated result.
+- `POST /api/events`: record one anonymous usage event (called by the browser).
+- `GET /api/stats/export?key=...`: CSV of all events (private, needs `STATS_KEY`).

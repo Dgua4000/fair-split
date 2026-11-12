@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Built } from "@/lib/built";
 import { saveSplit } from "@/lib/client";
 import { calculate, SplitError, type Item, type ItemizedInput } from "@/lib/engine";
 import { parseDollarsToCents, parseOptionalDollarsToCents } from "@/lib/money";
+import { track, trackOnce } from "@/lib/track";
 import { PreviewPanel } from "./PreviewPanel";
 import { cardClass, inputClass, labelClass, linkButton } from "./styles";
 
@@ -154,6 +155,12 @@ export function ItemizedForm() {
     // `namedPeople` is derived from `people`, so `people` is the dependency that matters.
   }, [people, itemRows, taxStr, tipStr, tipMode, feesStr, payerId, title]);
 
+  // Record (once per session) that this person got a real result from a calculator.
+  const hasResult = built.input !== undefined;
+  useEffect(() => {
+    if (hasResult) trackOnce("calculated", { detail: "itemized" });
+  }, [hasResult]);
+
   // ---- small state-updating helpers (each returns a NEW copy; React needs that) ----
 
   function patchItem(id: number, patch: Partial<ItemRow>) {
@@ -190,6 +197,7 @@ export function ItemizedForm() {
   }
 
   function loadExample() {
+    track("example_loaded", { detail: "itemized" });
     const ppl: Person[] = [
       { id: nextId(), name: "Alex" },
       { id: nextId(), name: "Sam" },
@@ -222,6 +230,7 @@ export function ItemizedForm() {
     setSaveError(null);
     try {
       const id = await saveSplit(built.input);
+      track("split_saved", { detail: "itemized", splitId: id });
       router.push(`/s/${id}`); // go to the shareable page
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Could not save the split.");

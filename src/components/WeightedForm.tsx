@@ -1,12 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Built } from "@/lib/built";
 import { saveSplit } from "@/lib/client";
 import { calculate, SplitError, type Preset, type WeightedInput } from "@/lib/engine";
 import { parseDollarsToCents } from "@/lib/money";
 import { PRESET_INFO, PRESET_ORDER } from "@/lib/presets";
+import { track, trackOnce } from "@/lib/track";
 import { PreviewPanel } from "./PreviewPanel";
 import { cardClass, inputClass, labelClass, linkButton } from "./styles";
 
@@ -79,11 +80,18 @@ export function WeightedForm() {
     // `namedRows` is derived from `rows`, so `rows` is the dependency that matters.
   }, [rows, total, title, preset, payerId, info.weightLabel]);
 
+  // Record (once per session) that this person got a real result from a calculator.
+  const hasResult = built.input !== undefined;
+  useEffect(() => {
+    if (hasResult) trackOnce("calculated", { detail: "weighted" });
+  }, [hasResult]);
+
   function patchRow(id: number, patch: Partial<Row>) {
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   }
 
   function loadExample() {
+    track("example_loaded", { detail: "weighted" });
     const [a, b, c] = [nextId(), nextId(), nextId()];
     setTitle("Lake house weekend");
     setPreset("rooms");
@@ -102,6 +110,7 @@ export function WeightedForm() {
     setSaveError(null);
     try {
       const id = await saveSplit(built.input);
+      track("split_saved", { detail: "weighted", splitId: id });
       router.push(`/s/${id}`); // go to the shareable page
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : "Could not save the split.");
